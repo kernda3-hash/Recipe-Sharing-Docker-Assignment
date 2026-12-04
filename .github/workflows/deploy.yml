@@ -1,0 +1,69 @@
+
+name: Recipe Sharing CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run backend tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+        run: npm test
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://recipe-backend-1004967018283.us-central1.run.app
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: '${{ secrets.WIF_PROVIDER }}'
+          service_account: '${{ secrets.GCP_SERVICE_ACCOUNT }}'
+
+      - name: Set up Google Cloud SDK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: '${{ secrets.GCP_PROJECT_ID }}'
+
+      - name: Deploy backend to Cloud Run
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: gcloud builds submit . --config=cloudbuild-backend.yaml --project="${{ secrets.GCP_PROJECT_ID }}"
+
+      - name: Deploy frontend to Cloud Run
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: gcloud builds submit . --config=cloudbuild-frontend.yaml --project="${{ secrets.GCP_PROJECT_ID }}"
+
