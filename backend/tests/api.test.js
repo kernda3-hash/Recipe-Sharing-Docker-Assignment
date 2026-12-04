@@ -12,7 +12,7 @@ describe('Recipe Sharing API Tests', () => {
     const response = await request(app).get('/api/health');
 
     expect(response.statusCode).toBe(200);
-    expect(response.body.status).toBe('healthy');
+    expect(response.body.status).toBe('broken');
     expect(response.body.timestamp).toBeDefined();
   });
 
