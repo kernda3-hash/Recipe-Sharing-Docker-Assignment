@@ -61,9 +61,9 @@ jobs:
 
       - name: Deploy backend to Cloud Run
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: gcloud builds submit . --config=cloudbuild-backend.yaml --project="${{ secrets.GCP_PROJECT_ID }}"--gcs-source-staging-dir=gs://recipe-sharing-source-1004967018283/source
+        run: gcloud builds submit . --config=cloudbuild-backend.yaml --project="${{ secrets.GCP_PROJECT_ID }}" --gcs-source-staging-dir=gs://recipe-sharing-source-1004967018283/source
 
       - name: Deploy frontend to Cloud Run
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: gcloud builds submit . --config=cloudbuild-frontend.yaml --project="${{ secrets.GCP_PROJECT_ID }}"--gcs-source-staging-dir=gs://recipe-sharing-source-1004967018283/source
+        run: gcloud builds submit . --config=cloudbuild-frontend.yaml --project="${{ secrets.GCP_PROJECT_ID }}" --gcs-source-staging-dir=gs://recipe-sharing-source-1004967018283/source
 
